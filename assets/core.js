@@ -30,8 +30,57 @@ function speak(t, rate){
   }catch(e){}
 }
 // 오른쪽 아래 '목소리' 버튼: 음성 고르기 + 빠르기 + 미리 듣기
+// ───────── 원어민 재생창 ─────────
+// YouGlish 공식 위젯. 조건: 비상업용, 'Powered by YouGlish' 표시, 유튜브 약관 링크, 영상이 가려지지 않고 200px 이상 보이기
+let ngBox=null, ngW=null, ngQ="", ngFull="", ngSlow=false, ngTimer=0, ngArmed=false, ngHit=null;
+// 찾은 말이 끝나면 한 번만 멈추기 (그 뒤 ▶를 누르면 계속 볼 수 있어요)
+const ngStop = () => { if(ngArmed){ ngArmed=false; ngW.pause(); } };
+const ngAgain = () => { ngArmed=true; ngW.replay(); };
+function nativePlay(q, full){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  ngQ=q; ngFull=full;
+  if(!ngBox) buildNative();
+  ngBox.hidden=false; document.body.classList.add("ng-open");
+  ngBox.querySelector(".ng-q").textContent=q;
+  ngSay("원어민 장면을 찾고 있어요…");
+  ngBox.querySelector(".ng-out").href=`https://youglish.com/pronounce/${encodeURIComponent(q)}/english`;
+  clearTimeout(ngTimer); ngTimer=setTimeout(()=>ngSay("재생기가 늦어지고 있어요. 안 나오면 아래 'YouGlish에서 보기'를 눌러 주세요."),12000);
+  if(ngW) ngW.fetch(q,"english");
+}
+const ngSay = t => { ngBox.querySelector(".ng-msg").textContent=t; };
+function buildNative(){
+  ngBox=document.createElement("div"); ngBox.className="ng"; ngBox.setAttribute("role","dialog"); ngBox.setAttribute("aria-label","원어민 발음 듣기");
+  ngBox.innerHTML=`<div class="ng-top"><b class="ng-q en"></b><button data-ng="close" aria-label="닫기">✕</button></div>
+    <p class="ng-msg" role="status"></p><div class="ng-ctl"><button class="main" data-ng="replay">🔁 다시</button><button data-ng="next">다른 사람 →</button><button data-ng="slow" aria-pressed="false">🐢 느리게</button></div><div class="ng-v"><div id="ngWidget"></div></div>
+    <p class="ng-by">Powered by <a href="https://youglish.com" target="_blank" rel="noopener">YouGlish.com</a> · <a class="ng-out" target="_blank" rel="noopener">YouGlish에서 보기</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 약관</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보</a></p>`;
+  document.body.append(ngBox);
+  ngBox.onclick=e=>{
+    const b=e.target.closest("[data-ng]"); if(!b) return; const k=b.dataset.ng;
+    if(k==="close"){ try{ ngW&&ngW.pause(); }catch(x){} clearTimeout(ngTimer); ngBox.hidden=true; document.body.classList.remove("ng-open"); return; }
+    if(!ngW) return;
+    if(k==="replay") ngAgain();
+    if(k==="next") ngW.next();
+    if(k==="slow"){ ngSlow=!ngSlow; b.setAttribute("aria-pressed",ngSlow); ngW.setSpeed(ngSlow?.75:1); ngAgain(); }
+  };
+  // 처음 누를 때만 위젯을 불러와요 (안 쓰면 외부 접속 없음)
+  window.onYouglishAPIReady=()=>{
+    ngW=new YG.Widget("ngWidget",{ width:Math.min(460,ngBox.clientWidth-24), components:8, autoStart:1, events:{
+      onFetchDone:e=>{ clearTimeout(ngTimer);
+        ngBox.classList.toggle("none",!+e.totalResult);
+        if(+e.totalResult) ngSay(`원어민 장면 ${e.totalResult}개 · 소리가 안 나면 영상의 ▶를 눌러 주세요`);
+        else { ngSay("이 표현은 원어민 장면이 없어서 기기 음성으로 읽어 드려요."); speak(ngFull); } },
+      onVideoChange:()=>{ ngArmed=true; ngHit=null; if(ngSlow) ngW.setSpeed(.75); },
+      onCaptionChange:e=>{ if(decodeURIComponent(e.caption||"").includes("[[[")) ngHit=e.id; else if(ngHit) ngStop(); },
+      onCaptionConsumed:e=>{ if(e.id===ngHit) ngStop(); },
+      onError:()=>{ clearTimeout(ngTimer); ngSay("재생이 안 됐어요. '다른 사람 →'을 누르거나 'YouGlish에서 보기'로 들어 주세요."); } } });
+    ngW.fetch(ngQ,"english");
+  };
+  const t=document.createElement("script"); t.src="https://youglish.com/public/emb/widget.js"; t.async=true;
+  t.onerror=()=>{ clearTimeout(ngTimer); ngSay("재생기를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); };
+  document.head.append(t);
+}
 // 첫 설명 아래에 버튼 안내
-document.addEventListener("DOMContentLoaded",()=>{ const h=$(".hello .sub"); if(h) h.insertAdjacentHTML("afterend",'<p class="sub legend">🔊 바로 듣기 · 🎬 원어민 = 실제 원어민이 그 표현을 말하는 영상 (YouGlish, 새 창)</p>'); });
+document.addEventListener("DOMContentLoaded",()=>{ const h=$(".hello .sub"); if(h) h.insertAdjacentHTML("afterend",'<p class="sub legend">🔊 바로 듣기 · 🎬 원어민 = 실제 원어민이 그 표현을 말하는 장면을 바로 재생</p>'); });
 function voicePicker(){
   if(!("speechSynthesis" in window)) return;
   const st=document.createElement("style");
@@ -68,10 +117,10 @@ const plain = s => s.replace(/[\[\]]/g,"").replace(/＿＿/g,"…");
 const hl = s => s.replace(/\[([^\]]+)\]/g,'<span class="p">$1</span>').replace(/＿＿/g,'<span class="blank"></span>');
 // 문장 하나: 영어(누르면 소리) + 흐린 글(뜻이나 발음, 누르면 보임)
 const sent = (s, hint, wrong) => `<span class="s" data-say="${attr(plain(s))}"><span class="h">${hl(s)}</span>${wrong||s.includes("＿＿")?"":soundButtons(s)}${hint?`<span class="r">${hint}</span>`:""}</span>`;
-// 문장 옆 버튼: 🔊 기기 음성으로 바로 듣기 / 🎬 실제 원어민이 그 표현을 말하는 영상(YouGlish, 새 창)
+// 문장 옆 버튼: 🔊 기기 음성으로 바로 듣기 / 🎬 실제 원어민이 그 표현을 말하는 장면을 페이지 안에서 재생
 function soundButtons(s){
   const q=nativePhrase(s);
-  return `<span class="sb"><button class="spk" aria-label="소리 듣기">🔊</button>${q?`<a class="nat" href="https://youglish.com/pronounce/${encodeURIComponent(q)}/english" target="_blank" rel="noopener" title="원어민 영상: ${attr(q)}">🎬 원어민</a>`:""}</span>`;
+  return `<span class="sb"><button class="spk" aria-label="소리 듣기">🔊</button>${q?`<button class="nat" data-q="${attr(q)}" data-full="${attr(plain(s))}">🎬 원어민</button>`:""}</span>`;
 }
 // 원어민 영상에서 찾을 말: 긴 문장은 그대로 나오는 영상이 드물어서 핵심 여섯 단어까지만
 // 통째로는 영상이 거의 없는 문장 → 영상이 많은 핵심 표현
@@ -243,7 +292,7 @@ const fill = (s,a) => s.replace("＿＿", `[${a}]`);
 
 document.addEventListener("click",e=>{
   if(e.target.closest("button[data-k]")) return;                                  // 문제 보기 버튼은 엔진이 처리
-  if(e.target.closest("a.nat")){ try{ speechSynthesis.cancel(); }catch(x){} return; }  // 원어민 영상은 링크로 열기
+  const nb=e.target.closest("button.nat"); if(nb) return nativePlay(nb.dataset.q, nb.dataset.full);  // 원어민 재생창
   const r=e.target.closest(".s .r"); if(r){ r.classList.toggle("on"); return; }    // 흐린 글: 보이기/가리기
   const s=e.target.closest("[data-say]"); if(s) speak(s.dataset.say);              // 영어: 소리
 });

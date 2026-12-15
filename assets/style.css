@@ -43,6 +43,21 @@ button.main{background:var(--main);color:#fff;border-color:var(--main);font-weig
 .sb .nat:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 .legend{font-size:13px}
 
+/* 원어민 재생창 */
+.ng{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:60;width:min(484px,100vw);max-height:min(92vh,640px);overflow:auto;background:#fff;border:1px solid var(--rule);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(60,40,20,.25);padding:12px}
+.ng[hidden]{display:none}
+.ng-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ng-q{font-size:19px;color:var(--main)}
+.ng-msg{margin:4px 0 8px;font-size:13.5px;color:var(--soft)}
+.ng-v{min-height:200px;display:flex;justify-content:center}
+.ng.none .ng-v,.ng.none .ng-ctl{display:none}
+.ng-ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ng-ctl button[aria-pressed=true]{background:var(--main-soft);border-color:var(--main)}
+.ng-by{margin:8px 0 0;font-size:12px;color:var(--soft)}
+.ng-by a{color:var(--main)}
+.ng-open .vp-btn,.ng-open .vp{display:none}
+.ng-open .wrap{padding-bottom:520px}
+
 /* 카드 묶음 */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
 .grid.g3{grid-template-columns:repeat(3,1fr)}
