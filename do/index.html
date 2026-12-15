@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일반동사 do/does 공부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="--main:#2f7fc1;--main-soft:#e3eff9;--desk:#edf3f9">
+<div class="wrap">
+
+  <div class="book">
+    <div class="hello"><span class="owl" data-owl="hi"></span><div>
+      <h1>3단계 · 일반동사 <b>do / does</b></h1>
+      <p class="sub">'먹다, 살다, 좋아하다'처럼 <b>움직임·습관</b>을 말하는 동사예요. 주어가 he·she·it(한 명)이면 동사에 <b>s</b>가 붙고, 부정·질문에는 do / does를 써요. 문장을 누르면 소리, 흐린 글을 누르면 뜻이 보여요.</p>
+    </div></div>
+    <div class="tabs">
+      <a href="#forms"><button>① s가 붙는 경우</button></a>
+      <a href="#neg"><button>② 부정·질문·대답</button></a>
+      <a href="#pairs"><button>③ 헷갈리는 짝</button></a>
+      <a href="#quiz"><button class="main">④ 헷갈리는 문제 풀기</button></a>
+      <button id="hintAll">뜻 모두 보기</button>
+    </div>
+  </div>
+
+  <div class="book" id="forms">
+    <h2><span class="n">1</span>he · she · it 이면 s가 붙어요</h2>
+    <p class="sub">I · you · we · they는 그대로, 한 명·한 개(he, she, it, Tom, my mom)는 동사 끝에 s.</p>
+    <div class="grid" id="sv"></div>
+    <h3 class="g">s 붙이는 법</h3>
+    <table class="t" id="sRule"></table>
+  </div>
+
+  <div class="book" id="neg">
+    <h2><span class="n">2</span>부정 · 질문 · 대답</h2>
+    <p class="sub">don't / doesn't, Do / Does를 쓰면 <b>뒤의 동사는 s 없는 원래 모양</b>으로 돌아가요. s는 does가 가져갔다고 생각하면 쉬워요.</p>
+    <div class="grid" id="negList"></div>
+    <div class="how">💡 Do you ~? → Yes, I <b>do</b>. / No, I <b>don't</b>. &nbsp;·&nbsp; Does she ~? → Yes, she <b>does</b>. / No, she <b>doesn't</b>.</div>
+  </div>
+
+  <div class="book" id="pairs">
+    <h2><span class="n">3</span>헷갈리는 짝</h2>
+    <p class="sub">한국 사람이 제일 많이 틀리는 것만 모았어요. 줄 그은 문장은 틀린 문장이에요.</p>
+    <div id="pairList"></div>
+  </div>
+
+  <div class="book" id="quiz"></div>
+
+  <div class="foot"><a href="../be/">← be동사</a> · <a href="../">처음으로</a><br>부엉이랑 기초 영어 · 기록은 이 기기 브라우저에만 저장돼요</div>
+</div>
+
+<script src="../assets/core.js"></script>
+<script>
+const SV = [
+  ["I · You · We · They", "I [like] coffee.", "저는 커피를 좋아해요."],
+  ["He · She · It (한 명·한 개)", "She [likes] coffee.", "그녀는 커피를 좋아해요."],
+  ["I · You · We · They", "We [live] in Seoul.", "우리는 서울에 살아요."],
+  ["He · She · It (한 명·한 개)", "My mom [lives] in Busan.", "엄마는 부산에 사세요."],
+];
+// [규칙, 예(형광펜), 뜻]
+const SRULE = [
+  ["대부분: + s", "like → like[s] · eat → eat[s] · play → play[s]", "좋아하다 · 먹다 · 놀다"],
+  ["s · sh · ch · x · o 로 끝나면: + es", "watch → watch[es] · go → go[es] · do → do[es]", "보다 · 가다 · 하다"],
+  ["자음 + y 로 끝나면: y → ies", "study → stud[ies] · cry → cr[ies]", "공부하다 · 울다"],
+  ["have는 따로 외우기", "have → [has]", "가지고 있다 (haves ✗)"],
+];
+const NEG = [
+  ["부정", "I [don't] eat meat.", "저는 고기를 안 먹어요.", "do not → don't"],
+  ["부정 (he·she·it)", "He [doesn't] eat meat.", "그는 고기를 안 먹어요.", "does not → doesn't, 뒤는 eat (eats ✗)"],
+  ["질문", "[Do] you like cats?", "고양이 좋아해요?", "Do + 주어 + 원래 동사"],
+  ["질문 (he·she·it)", "[Does] she like cats?", "그녀는 고양이 좋아해요?", "Does + 주어 + 원래 동사 (likes ✗)"],
+  ["대답", "Yes, I [do]. / No, I [don't].", "네. / 아니요.", "do로 물으면 do로"],
+  ["대답 (he·she·it)", "Yes, she [does]. / No, she [doesn't].", "네. / 아니요.", "does로 물으면 does로"],
+];
+const PAIRS = [
+  {t:"s 붙이기", a:["I [like] coffee.","저는 커피를 좋아해요."], b:["She [likes] coffee.","그녀는 커피를 좋아해요."],
+   tip:"he · she · it · 사람 한 명이 주어일 때만 s. 'She like coffee'는 ✗"},
+  {t:"doesn't 뒤에는 원래 모양", a:["She [doesn't like] fish.","그녀는 생선을 안 좋아해요."], b:["She [doesn't likes] fish.","s가 두 번 붙었어요", true],
+   tip:"s는 does가 가져갔으니까 뒤의 동사는 like 그대로."},
+  {t:"Does 질문도 원래 모양", a:["[Does] he [play] soccer?","그는 축구해요?"], b:["[Does] he [plays] soccer?","plays ✗ → play", true],
+   tip:"Does가 맨 앞에 오면 뒤 동사에는 s를 안 붙여요."},
+  {t:"be동사랑 섞지 않기", a:["[Do] you [like] music?","음악 좋아해요?"], b:["[Are] you [like] music?","like는 동작·마음 동사라서 do로", true],
+   tip:"좋아하다·살다·먹다 같은 동사는 Do로 묻고, 배고픈·피곤한 같은 상태는 Are로 물어요."},
+  {t:"have와 has", a:["I [have] a car.","저는 차가 있어요."], b:["He [has] a car.","그는 차가 있어요."],
+   tip:"he·she·it이면 has. haves라는 말은 없어요."},
+  {t:"짧은 대답", a:["Yes, I [do].","(좋아해요?) 네, 좋아해요."], b:["Yes, I [like].","like 뒤에 무엇을 좋아하는지가 없어요", true],
+   tip:"Do you like it? → Yes, I do. 짧게 대답할 땐 do가 동사 대신이에요."},
+  {t:"-es · -ies", a:["He [watches] TV.","그는 TV를 봐요."], b:["She [studies] English.","그녀는 영어를 공부해요."],
+   tip:"watch → watches, study → studies. watchs, studys는 ✗"},
+  {t:"한 명 vs 여러 명", a:["My brother [works] here.","제 형은 여기서 일해요."], b:["My brothers [work] here.","제 형들은 여기서 일해요."],
+   tip:"주어가 여러 명(brothers)이면 동사에 s를 안 붙여요. s는 '주어'나 '동사' 둘 중 한 곳에만!"},
+];
+const BANK = [
+  {k:"빈칸", sent:"She ＿＿ coffee every morning.", ko:"그녀는 매일 아침 커피를 마셔요.", a:"drinks", o:["drink","drinking","is drink"], why:"she → 동사에 s."},
+  {k:"빈칸", sent:"I ＿＿ in Seoul.", ko:"저는 서울에 살아요.", a:"live", o:["lives","am live","living"], why:"I → s 없이 live. am live ✗"},
+  {k:"빈칸", sent:"He ＿＿ TV after dinner.", ko:"그는 저녁 먹고 TV를 봐요.", a:"watches", o:["watchs","watch","is watch"], why:"ch로 끝나면 + es."},
+  {k:"빈칸", sent:"My sister ＿＿ English.", ko:"제 여동생은 영어를 공부해요.", a:"studies", o:["studys","study","is study"], why:"자음 + y → ies."},
+  {k:"빈칸", sent:"They ＿＿ soccer on Sundays.", ko:"그들은 일요일마다 축구를 해요.", a:"play", o:["plays","playing","are play"], why:"they(여러 명) → s 없이."},
+  {k:"빈칸", sent:"Tom ＿＿ a dog.", ko:"톰은 개를 키워요.", a:"has", o:["have","haves","is have"], why:"한 명 → have가 아니라 has."},
+  {k:"빈칸", sent:"She ＿＿ to work by bus.", ko:"그녀는 버스로 출근해요.", a:"goes", o:["gos","go","is go"], why:"o로 끝나면 + es."},
+  {k:"빈칸", sent:"We ＿＿ like spicy food.", ko:"우리는 매운 음식을 안 좋아해요.", a:"don't", o:["doesn't","aren't","not"], why:"we → don't. like는 동작·마음 동사라 aren't ✗"},
+  {k:"빈칸", sent:"He ＿＿ eat meat.", ko:"그는 고기를 안 먹어요.", a:"doesn't", o:["don't","isn't","not"], why:"he → doesn't."},
+  {k:"빈칸", sent:"＿＿ you speak Korean?", ko:"한국어 할 줄 알아요?", a:"Do", o:["Does","Are","Is"], why:"you → Do. speak는 동작 동사."},
+  {k:"빈칸", sent:"＿＿ she work here?", ko:"그녀는 여기서 일해요?", a:"Does", o:["Do","Is","Are"], why:"she → Does."},
+  {k:"빈칸", sent:"Does he ＿＿ coffee?", ko:"그는 커피 좋아해요?", a:"like", o:["likes","liking","is like"], why:"Does 뒤의 동사는 원래 모양."},
+
+  {k:"부정", q:"'그녀는 고기를 안 먹어요'를 바르게 쓴 것은?", a:"She doesn't eat meat.", o:["She don't eat meat.","She doesn't eats meat.","She isn't eat meat."], why:"she → doesn't + 원래 동사 eat."},
+  {k:"부정", q:"'저는 담배를 안 피워요'를 바르게 쓴 것은?", a:"I don't smoke.", o:["I doesn't smoke.","I'm not smoke.","I don't smokes."], why:"I → don't + smoke."},
+  {k:"부정", q:"'그들은 여기 안 살아요'를 바르게 쓴 것은?", a:"They don't live here.", o:["They doesn't live here.","They aren't live here.","They don't lives here."], why:"they → don't + live."},
+
+  {k:"질문", q:"'커피 좋아하세요?'를 바르게 물으면?", a:"Do you like coffee?", o:["Are you like coffee?","Does you like coffee?","Do you likes coffee?"], why:"you → Do + 원래 동사 like."},
+  {k:"질문", q:"'그는 운전해요?'를 바르게 물으면?", a:"Does he drive?", o:["Do he drive?","Does he drives?","Is he drive?"], why:"he → Does + drive."},
+  {k:"질문", q:"'Do you have a pen?'에 '네'라고 대답하면?", a:"Yes, I do.", o:["Yes, I have.","Yes, I am.","Yes, I does."], why:"Do로 물으면 do로 대답해요."},
+  {k:"질문", q:"'Does she like cats?'에 '아니요'라고 대답하면?", a:"No, she doesn't.", o:["No, she don't.","No, she isn't.","No, she doesn't like."], why:"Does로 물으면 doesn't로 대답해요."},
+
+  {k:"함정", q:"'저는 서울에 살아요'를 바르게 쓴 것은?", a:"I live in Seoul.", o:["I am live in Seoul.","I lives in Seoul.","I living in Seoul."], why:"live는 일반동사 → am을 같이 쓰면 ✗"},
+  {k:"함정", q:"'그는 행복해요'를 바르게 쓴 것은?", a:"He is happy.", o:["He happies.","He does happy.","He happy."], why:"happy(행복한)는 상태라서 be동사 is. 일반동사가 아니에요."},
+  {k:"함정", q:"'그녀는 한국어를 알아요'를 바르게 쓴 것은?", a:"She knows Korean.", o:["She know Korean.","She is know Korean.","She knowes Korean."], why:"she → know + s = knows."},
+  {k:"함정", q:"'배고파요?'를 바르게 물으면?", a:"Are you hungry?", o:["Do you hungry?","Does you hungry?","Are you hunger?"], why:"hungry(배고픈)는 상태 → Are로 물어요."},
+];
+
+$("#sv").innerHTML = SV.map(([w,ex,ko])=>`<div class="card"><div class="m">${w}</div>${sent(ex,ko)}</div>`).join("");
+$("#sRule").innerHTML = `<tr><th>규칙</th><th>예 (누르면 소리)</th></tr>`+
+  SRULE.map(([r,ex,ko])=>`<tr><td>${r}</td><td>${sent(ex,ko)}</td></tr>`).join("");
+$("#negList").innerHTML = NEG.map(([t,ex,ko,d])=>`<div class="card"><div class="m">${t}</div>${sent(ex,ko)}<div class="d">${d}</div></div>`).join("");
+renderPairs($("#pairList"), PAIRS);
+hintButton($("#hintAll"), "뜻");
+runQuiz({el:$("#quiz"), bank:BANK, key:"en-do-best", no:4,
+  kinds:{빈칸:"빈칸 채우기", 부정:"부정 문장", 질문:"질문과 대답", 함정:"be동사랑 헷갈리기"},
+  want:{빈칸:6, 부정:3, 질문:3, 함정:3},
+  intro:`<li><b>빈칸 채우기</b> — My sister ＿＿ English. (studys? studies?)</li><li><b>부정 문장</b> — She doesn't eat / She doesn't eats</li>
+    <li><b>질문과 대답</b> — Do you have a pen? → Yes, I do.</li><li><b>be동사랑 헷갈리기</b> — I am live in Seoul ✗</li>`});
+</script>
+</body>
+</html>

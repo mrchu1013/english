@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>be동사 공부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body style="--main:#2f9e7f;--main-soft:#dff2eb;--desk:#eef5f2">
+<div class="wrap">
+
+  <div class="book">
+    <div class="hello"><span class="owl" data-owl="hi"></span><div>
+      <h1>2단계 · <b>be</b>동사 (am · are · is)</h1>
+      <p class="sub">'나는 학생이다', '그는 배고프다'처럼 <b>~이다 / ~하다(상태)</b>를 말할 때 쓰는 말이에요. 영어 문장에는 꼭 동사가 하나 있어야 해서, 한국어로는 안 보이는 am·are·is를 넣어야 해요. 문장을 누르면 소리, 흐린 글을 누르면 뜻이 보여요.</p>
+    </div></div>
+    <div class="tabs">
+      <a href="#forms"><button>① 누구한테 뭘 쓸까</button></a>
+      <a href="#neg"><button>② 부정·질문·대답</button></a>
+      <a href="#pairs"><button>③ 헷갈리는 짝</button></a>
+      <a href="#quiz"><button class="main">④ 헷갈리는 문제 풀기</button></a>
+      <button id="hintAll">뜻 모두 보기</button>
+    </div>
+  </div>
+
+  <div class="book" id="forms">
+    <h2><span class="n">1</span>누구한테 뭘 쓸까</h2>
+    <p class="sub">주어(누가)에 따라 am · are · is 중 하나를 골라요. 말할 땐 보통 줄여서 I'm, you're처럼 말해요.</p>
+    <table class="t" id="beTable"></table>
+    <div class="how">💡 외우는 법: <b>I</b>는 am, <b>한 명·한 개</b>(he, she, it, Tom, my mom, this)는 is, <b>나머지</b>(you, 여러 명·여러 개)는 are.</div>
+  </div>
+
+  <div class="book" id="neg">
+    <h2><span class="n">2</span>부정 · 질문 · 대답</h2>
+    <p class="sub">부정은 be 뒤에 not, 질문은 be를 맨 앞으로 보내요. 다른 말은 필요 없어요.</p>
+    <div class="grid" id="negList"></div>
+    <div class="how">⚠️ 짧은 대답에서 '네'는 줄이지 않아요: <b>Yes, I am.</b> ⭕ / Yes, I'm. ❌ &nbsp;·&nbsp; '아니요'는 줄여도 돼요: No, I'm not. ⭕</div>
+  </div>
+
+  <div class="book" id="pairs">
+    <h2><span class="n">3</span>헷갈리는 짝</h2>
+    <p class="sub">한국 사람이 제일 많이 틀리는 것만 모았어요. 줄 그은 문장은 틀린 문장이에요.</p>
+    <div id="pairList"></div>
+  </div>
+
+  <div class="book" id="quiz"></div>
+
+  <div class="foot"><a href="../abc/">← 알파벳과 소리</a> · <a href="../do/">다음 단계: 일반동사 do/does →</a> · <a href="../">처음으로</a><br>부엉이랑 기초 영어 · 기록은 이 기기 브라우저에만 저장돼요</div>
+</div>
+
+<script src="../assets/core.js"></script>
+<script>
+// [주어, 뜻, be, 줄임, 예문, 예문 뜻]
+const BE = [
+  ["I","나","am","I'm","I [am] a student.","저는 학생이에요."],
+  ["You","너, 당신 (너희)","are","You're","You [are] kind.","당신은 친절해요."],
+  ["He","그 (남자 한 명)","is","He's","He [is] tall.","그는 키가 커요."],
+  ["She","그녀 (여자 한 명)","is","She's","She [is] my sister.","그녀는 제 여동생이에요."],
+  ["It","그것 (날씨·시간도)","is","It's","It [is] cold today.","오늘 추워요."],
+  ["We","우리","are","We're","We [are] hungry.","우리는 배고파요."],
+  ["They","그들, 그것들","are","They're","They [are] my friends.","그들은 제 친구들이에요."],
+];
+const NEG = [
+  ["부정 (~가 아니에요)", "I'm [not] tired.", "저는 안 피곤해요.", "I am not → I'm not (amn't는 없어요)"],
+  ["부정", "She [isn't] here.", "그녀는 여기 없어요.", "is not → isn't"],
+  ["부정", "They [aren't] students.", "그들은 학생이 아니에요.", "are not → aren't"],
+  ["질문 (~예요?)", "[Are] you tired?", "피곤해요?", "be를 맨 앞으로"],
+  ["대답", "Yes, I [am]. / No, I'm [not].", "네, 피곤해요. / 아니요, 안 피곤해요.", "you로 물으면 I로 대답"],
+  ["질문 → 대답", "[Is] he a doctor? — No, he [isn't].", "그는 의사예요? — 아니요.", "he로 물으면 he로 대답"],
+];
+const PAIRS = [
+  {t:"am · are · is 고르기", a:["I [am] hungry.","저는 배고파요."], b:["I [is] hungry.","I에는 am만 써요", true],
+   tip:"I → am, he/she/it/한 명 → is, you/we/they/여러 명 → are."},
+  {t:"be동사 빼먹기", a:["I [am] a student.","저는 학생이에요."], b:["I a student.","동사가 없어요", true],
+   tip:"한국어 '나는 학생'에는 동사가 안 보이지만, 영어는 am이 꼭 있어야 해요. 학생 '한 명'이라서 a도 같이!"},
+  {t:"be동사 + 일반동사 같이 쓰기", a:["I [go] to school.","저는 학교에 가요."], b:["I [am go] to school.","be동사와 동작 동사를 같이 썼어요", true],
+   tip:"'간다·먹는다' 같은 동작은 go, eat 하나만. am은 '~이다·~한 상태'일 때만 써요."},
+  {t:"한 명 vs 여러 명", a:["My friend [is] kind.","제 친구는 친절해요."], b:["My friends [are] kind.","제 친구들은 친절해요."],
+   tip:"주어에 s가 붙어 여러 명이면 are. this → is, these → are도 같은 규칙이에요."},
+  {t:"짧은 대답 '네'", a:["Yes, I [am].","네, 그래요."], b:["Yes, [I'm].","'네' 대답은 줄이지 않아요", true],
+   tip:"Yes, he is. / Yes, they are. 처럼 끝까지 써요. No는 No, he isn't.처럼 줄여도 돼요."},
+  {t:"I의 부정", a:["I'm [not] tired.","저는 안 피곤해요."], b:["I [amn't] tired.","amn't라는 말은 없어요", true],
+   tip:"isn't, aren't는 있지만 I는 I'm not만 써요."},
+  {t:"질문에서 위치", a:["[Are] you Korean?","한국 사람이에요?"], b:["[Do] you Korean?","형용사·명사 앞 질문에 do는 ✗", true],
+   tip:"'~예요? ~해요?(상태)'는 be를 앞으로. do로 묻는 건 3단계 '일반동사'에서 배워요."},
+  {t:"this · these", a:["This [is] my bag.","이건 제 가방이에요."], b:["These [are] my bags.","이것들은 제 가방이에요."],
+   tip:"하나면 this is, 여러 개면 these are. 가방도 bags로 s가 붙어요."},
+];
+const BANK = [
+  {k:"빈칸", sent:"I ＿＿ a student.", ko:"저는 학생이에요.", a:"am", o:["are","is","be"], why:"I에는 am."},
+  {k:"빈칸", sent:"She ＿＿ my sister.", ko:"그녀는 제 여동생이에요.", a:"is", o:["are","am","be"], why:"she(한 명)에는 is."},
+  {k:"빈칸", sent:"They ＿＿ my friends.", ko:"그들은 제 친구들이에요.", a:"are", o:["is","am","be"], why:"they(여러 명)에는 are."},
+  {k:"빈칸", sent:"We ＿＿ hungry.", ko:"우리는 배고파요.", a:"are", o:["is","am","be"], why:"we에는 are."},
+  {k:"빈칸", sent:"It ＿＿ cold today.", ko:"오늘 추워요.", a:"is", o:["are","am","be"], why:"날씨는 it으로 말하고, it에는 is."},
+  {k:"빈칸", sent:"My parents ＿＿ at home.", ko:"부모님은 집에 계세요.", a:"are", o:["is","am","be"], why:"parents(부모님 두 명)라서 are."},
+  {k:"빈칸", sent:"Tom ＿＿ from Canada.", ko:"톰은 캐나다 출신이에요.", a:"is", o:["are","am","be"], why:"사람 이름 한 명 → is."},
+  {k:"빈칸", sent:"You ＿＿ very kind.", ko:"당신은 정말 친절해요.", a:"are", o:["is","am","be"], why:"you에는 한 명이어도 are."},
+  {k:"빈칸", sent:"This ＿＿ my phone.", ko:"이건 제 휴대폰이에요.", a:"is", o:["are","am","be"], why:"this(하나) → is."},
+  {k:"빈칸", sent:"These ＿＿ my shoes.", ko:"이것들은 제 신발이에요.", a:"are", o:["is","am","be"], why:"these(여러 개) → are."},
+  {k:"빈칸", sent:"I ＿＿ not tired.", ko:"저는 안 피곤해요.", a:"am", o:["do","is","are"], why:"피곤한 '상태'라서 be동사. I do not tired ✗"},
+  {k:"빈칸", sent:"He ＿＿ not a teacher.", ko:"그는 선생님이 아니에요.", a:"is", o:["does","are","am"], why:"'~이 아니다'는 is not (isn't)."},
+
+  {k:"부정", q:"'그는 바쁘지 않아요'를 바르게 쓴 것은?", a:"He isn't busy.", o:["He not busy.","He doesn't busy.","He aren't busy."], why:"busy(바쁜)는 상태 → is not = isn't."},
+  {k:"부정", q:"'저는 배고프지 않아요'를 바르게 쓴 것은?", a:"I'm not hungry.", o:["I amn't hungry.","I don't hungry.","I not hungry."], why:"I는 I'm not. amn't는 없어요."},
+  {k:"부정", q:"'그들은 여기 없어요'를 바르게 쓴 것은?", a:"They aren't here.", o:["They isn't here.","They don't here.","They not here."], why:"they → are not = aren't."},
+  {k:"부정", q:"'그거 비싸지 않아요'를 바르게 쓴 것은?", a:"It isn't expensive.", o:["It aren't expensive.","It doesn't expensive.","It not expensive."], why:"it → is not = isn't."},
+
+  {k:"질문", q:"'Are you tired?'에 '네'라고 대답하면?", a:"Yes, I am.", o:["Yes, I'm.","Yes, you are.","Yes, I do."], why:"you로 물으면 I로, '네' 대답은 줄이지 않아요."},
+  {k:"질문", q:"'Is she your sister?'에 '아니요'라고 대답하면?", a:"No, she isn't.", o:["No, she doesn't.","No, she aren't.","No, she not."], why:"is로 물었으니 isn't로 대답해요."},
+  {k:"질문", q:"'Are they students?'에 '네'라고 대답하면?", a:"Yes, they are.", o:["Yes, they're.","Yes, they is.","Yes, they do."], why:"they → are. '네'는 줄이지 않아요."},
+  {k:"질문", q:"'한국 사람이에요?'를 영어로 바르게 물으면?", a:"Are you Korean?", o:["Do you Korean?","Is you Korean?","Am you Korean?"], why:"you → are를 맨 앞으로."},
+  {k:"질문", q:"'그는 의사예요?'를 영어로 바르게 물으면?", a:"Is he a doctor?", o:["Does he a doctor?","Are he a doctor?","Is he doctor?"], why:"he → is를 맨 앞으로, 의사 '한 명'이라 a도 같이."},
+  {k:"질문", q:"'추워요?' (날씨)를 영어로 바르게 물으면?", a:"Is it cold?", o:["Does it cold?","Are it cold?","Is cold?"], why:"날씨는 it, it → is."},
+
+  {k:"함정", q:"'저는 학생이에요'를 바르게 쓴 것은?", a:"I am a student.", o:["I a student.","I student.","I am student."], why:"am도, 한 명을 뜻하는 a도 빠뜨리면 안 돼요."},
+  {k:"함정", q:"'저는 학교에 가요'를 바르게 쓴 것은?", a:"I go to school.", o:["I am go to school.","I'm go to school.","I goes to school."], why:"동작(가다)은 go 하나만. am을 같이 쓰면 ✗"},
+  {k:"함정", q:"'그는 키가 커요'를 바르게 쓴 것은?", a:"He is tall.", o:["He tall.","He is a tall.","He are tall."], why:"tall(키 큰)은 상태라서 is. 형용사 앞에는 a를 안 붙여요."},
+  {k:"함정", q:"'제 친구들은 친절해요'를 바르게 쓴 것은?", a:"My friends are kind.", o:["My friends is kind.","My friend are kind.","My friends kind."], why:"friends(여러 명) → are."},
+];
+
+$("#beTable").innerHTML = `<tr><th>주어</th><th>be</th><th>줄임</th><th>예문 (누르면 소리)</th></tr>`+
+  BE.map(([s,m,b,c,ex,ko])=>`<tr><td><span class="en" style="font-weight:700">${s}</span><br><small style="color:var(--soft)">${m}</small></td>
+    <td class="en" style="color:var(--main)">${b}</td><td class="en">${c}</td><td>${sent(ex,ko)}</td></tr>`).join("");
+$("#negList").innerHTML = NEG.map(([t,ex,ko,d])=>`<div class="card"><div class="m">${t}</div>${sent(ex,ko)}<div class="d">${d}</div></div>`).join("");
+renderPairs($("#pairList"), PAIRS);
+hintButton($("#hintAll"), "뜻");
+runQuiz({el:$("#quiz"), bank:BANK, key:"en-be-best", no:4,
+  kinds:{빈칸:"빈칸 채우기", 부정:"부정 문장", 질문:"질문과 대답", 함정:"한국 사람 함정"},
+  want:{빈칸:6, 부정:3, 질문:4, 함정:2},
+  intro:`<li><b>빈칸 채우기</b> — My parents ＿＿ at home. (is? are?)</li><li><b>부정 문장</b> — '배고프지 않아요'는 I'm not? I don't?</li>
+    <li><b>질문과 대답</b> — Are you tired? → Yes, I am. / Yes, I'm.</li><li><b>한국 사람 함정</b> — I am go to school ✗</li>`});
+</script>
+</body>
+</html>
