@@ -1,4 +1,4 @@
-// 부엉이랑 기초 영어 — 공용 도구: 소리, 문장 표기, 숨긴 글 보기, 부엉이 그림, 문제 엔진
+// 숭이랑 기초 영어 — 공용 도구: 소리, 문장 표기, 숨긴 글 보기, 숭이 그림, 문제 엔진
 // 문장 표기: [ ] = 형광펜(이번에 배우는 부분), ＿＿ = 빈칸
 const $ = s => document.querySelector(s);
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -29,27 +29,32 @@ function hintButton(btn, label){
     btn.textContent = on ? `${label} 모두 가리기` : `${label} 모두 보기`; };
 }
 
-// 부엉이 (이 사이트 마스코트). mood: hi 보통 / ok 기쁨 / no 아쉬움
-function owl(mood){
+// 숭이 (이 사이트 마스코트, 직접 그린 원숭이). mood: hi 보통 / ok 기쁨 / no 아쉬움
+function mascot(mood){
+  const ink="#3a2618";
   const eyes = mood==="ok"
-    ? `<path d="M29 47 Q36 38 43 47" fill="none" stroke="#3a2a1e" stroke-width="3.5" stroke-linecap="round"/><path d="M57 47 Q64 38 71 47" fill="none" stroke="#3a2a1e" stroke-width="3.5" stroke-linecap="round"/>`
-    : `<circle cx="${mood==="no"?35:37}" cy="${mood==="no"?47:45}" r="6" fill="#3a2a1e"/><circle cx="${mood==="no"?63:65}" cy="${mood==="no"?47:45}" r="6" fill="#3a2a1e"/>
-       <circle cx="${mood==="no"?37:39}" cy="${mood==="no"?45:43}" r="2" fill="#fff"/><circle cx="${mood==="no"?65:67}" cy="${mood==="no"?45:43}" r="2" fill="#fff"/>`;
-  const brows = mood==="no" ? `<path d="M26 31 L42 35" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/><path d="M74 31 L58 35" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>` : "";
-  const cheeks = mood==="ok" ? `<ellipse cx="27" cy="58" rx="6" ry="4" fill="#f4a6a6"/><ellipse cx="73" cy="58" rx="6" ry="4" fill="#f4a6a6"/>` : "";
+    ? `<path d="M33 48 Q38 42 43 48" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/><path d="M57 48 Q62 42 67 48" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`
+    : `<ellipse cx="38" cy="48" rx="4.5" ry="5.5" fill="${ink}"/><ellipse cx="62" cy="48" rx="4.5" ry="5.5" fill="${ink}"/>
+       <circle cx="39.5" cy="46" r="1.7" fill="#fff"/><circle cx="63.5" cy="46" r="1.7" fill="#fff"/>`;
+  const brows = mood==="no" ? `<path d="M31 40 L43 36" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><path d="M69 40 L57 36" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : "";
+  const mouth = mood==="ok" ? `<path d="M41 68 Q50 79 59 68 Z" fill="#c0504d"/>`
+    : mood==="no" ? `<path d="M43 73 Q50 67 57 73" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+    : `<path d="M43 69 Q50 75 57 69" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  const cheeks = mood==="ok" ? `<ellipse cx="30" cy="62" rx="5.5" ry="3.5" fill="#f4a0a0"/><ellipse cx="70" cy="62" rx="5.5" ry="3.5" fill="#f4a0a0"/>` : "";
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M22 34 L27 10 L41 26 Z" fill="#9a7353"/><path d="M78 34 L73 10 L59 26 Z" fill="#9a7353"/>
-    <ellipse cx="50" cy="60" rx="38" ry="38" fill="#9a7353"/>
-    <ellipse cx="50" cy="72" rx="24" ry="22" fill="#f3e3cf"/>
-    <path d="M40 72 q5 4 10 0 q5 4 10 0" fill="none" stroke="#d9c2a5" stroke-width="2"/>
-    <path d="M40 80 q5 4 10 0 q5 4 10 0" fill="none" stroke="#d9c2a5" stroke-width="2"/>
-    <circle cx="36" cy="45" r="14" fill="#fff"/><circle cx="64" cy="45" r="14" fill="#fff"/>
+    <circle cx="13" cy="52" r="12" fill="#8a5a3b"/><circle cx="87" cy="52" r="12" fill="#8a5a3b"/>
+    <circle cx="13" cy="52" r="7" fill="#f2b9a0"/><circle cx="87" cy="52" r="7" fill="#f2b9a0"/>
+    <circle cx="50" cy="54" r="38" fill="#8a5a3b"/>
+    <path d="M44 17 Q50 8 52 18 Q56 11 57 19" fill="none" stroke="#8a5a3b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="38" cy="48" r="14" fill="#f7d9bd"/><circle cx="62" cy="48" r="14" fill="#f7d9bd"/>
+    <ellipse cx="50" cy="68" rx="26" ry="18" fill="#f7d9bd"/>
     ${eyes}${brows}${cheeks}
-    <path d="M45 54 L55 54 L50 62 Z" fill="#f0a830"/>
+    <ellipse cx="46.5" cy="61" rx="1.8" ry="1.4" fill="${ink}"/><ellipse cx="53.5" cy="61" rx="1.8" ry="1.4" fill="${ink}"/>
+    ${mouth}
   </svg>`;
 }
-const owlBox = mood => `<span class="owl">${owl(mood||"hi")}</span>`;
-document.querySelectorAll("[data-owl]").forEach(el=>el.innerHTML=owl(el.dataset.owl||"hi"));
+const mascotBox = mood => `<span class="mascot">${mascot(mood||"hi")}</span>`;
+document.querySelectorAll("[data-mascot]").forEach(el=>el.innerHTML=mascot(el.dataset.mascot||"hi"));
 
 // ───────── 문제 엔진 ─────────
 // 문제 하나: k 종류, q 물음, sent 빈칸 문장(＿＿), ko 해석, show 크게 보여줄 말, listen 들려줄 말,
@@ -87,7 +92,7 @@ function runQuiz(cfg){
       <span class="tag">${cfg.kinds[b.k]}</span>${body}
       <div class="opts ${wide?"wide":""}">${it.opts.map((o,k)=>{ let c=""; if(done){ if(o===b.a) c="right"; else if(k===Q.picked) c="wrong"; }
         return `<button class="${c}" data-k="${k}" ${done?"disabled":""}><span class="${b.kor?"kt":"pt"}">${o}</span></button>`; }).join("")}</div>
-      ${done?`<div class="fb ${ok?"":"no"}" role="status">${owlBox(ok?"ok":"no")}
+      ${done?`<div class="fb ${ok?"":"no"}" role="status">${mascotBox(ok?"ok":"no")}
         <div><b>${ok?"⭕ 정답! Good job!":"❌ 아쉬워요 — 정답은 "+b.a}</b>
         ${f?`<div>${sent(f)}</div>`:""}<div class="why">${b.why}</div></div></div>
         <div class="next"><button class="main" id="qnext">${Q.i+1<n?"다음 문제":"결과 보기"}</button></div>`:""}`;
@@ -109,7 +114,7 @@ function runQuiz(cfg){
     if(n===N) store(cfg.key, Math.max(store(cfg.key)||0, r));
     const msg = rate>=.9?"완벽해요! Perfect!":rate>=.7?"잘했어요! 틀린 것만 다시 보면 완벽해요.":"괜찮아요, 헷갈리는 짝을 한 번 더 보고 다시 도전!";
     const qTxt = b => [b.q, b.sent?plain(b.sent):"", b.listen?`(들은 말: ${b.listen})`:"", b.ko&&!b.listen?b.ko:""].filter(Boolean).join(" · ");
-    app.innerHTML=`<div class="result">${owlBox(rate>=.7?"ok":"no")}
+    app.innerHTML=`<div class="result">${mascotBox(rate>=.7?"ok":"no")}
       <div class="score">${r}<small> / ${n}</small></div><p><b>${msg}</b></p>
       <div class="center">${Q.wrong.length?`<button class="main" id="qretry">틀린 ${Q.wrong.length}문제 다시</button>`:""}<button id="qagain">새 문제</button><button id="qhome">처음으로</button></div>
       <div class="review">${Q.wrong.length?`<h3>틀린 문제</h3>`+Q.wrong.map(w=>`<div class="rv"><div class="q">${qTxt(w.b)}</div>
