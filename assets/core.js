@@ -23,7 +23,7 @@ function enVoices(){ try{ return speechSynthesis.getVoices().filter(v=>/^en/i.te
 function pickVoice(){ const vs=enVoices(), want=store("en-voice"); return vs.find(v=>v.name===want) || vs[0] || null; }
 function speak(t, rate){
   try{
-    const u=new SpeechSynthesisUtterance(t); u.lang="en-US";
+    const u=new SpeechSynthesisUtterance(t.replace(/\s*[→·\/]\s*/g,", ")); u.lang="en-US";
     u.rate=Math.min(1.6,(rate||.9)*(store("en-speed")||1));
     const v=pickVoice(); if(v){ u.voice=v; u.lang=v.lang; }
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -131,7 +131,7 @@ function runQuiz(cfg){
     const it=Q.list[Q.i], b=it.b, n=Q.list.length, done=Q.picked!=null, ok=done&&it.opts[Q.picked]===b.a;
     let body=`<p class="ask">${b.q || (b.sent ? "빈칸에 알맞은 말은?" : "")}</p>`;
     if(b.listen) body+=`<div class="listen"><button id="qlisten">🔊 다시 듣기</button></div>${b.ko?`<p class="ko-q">${done?b.ko:"힌트: 소리를 잘 듣고 골라요"}</p>`:""}`;
-    if(b.show) body+=`<div class="bigw">${hl(b.show)}</div>`;
+    if(b.show) body+=`<div class="bigw"${b.show.length>14?' style="font-size:27px"':""}>${hl(b.show)}</div>`;
     if(b.sent) body+=`<div class="sent">${sent(b.sent)}</div><p class="ko-q">${b.ko}</p>`;
     else if(b.ko && !b.listen) body+=`<p class="ko-q">${b.ko}</p>`;
     const wide = !b.kor && it.opts.some(o=>o.length>14);

@@ -1,0 +1,63 @@
+const time = choose("시간", ["in","on","at","to"]);
+const place = choose("장소", ["in","on","at","to"]);
+lesson({
+  step:8, title:"전치사 <b>in · on · at</b>", key:"en-prep-best",
+  prev:["can","조동사"], next:["talk","중급 · 진짜 쓰는 영어"],
+  intro:"한국어 '~에'가 영어에서는 셋으로 갈라져요. <b>at은 콕 찍은 점, on은 닿아 있는 면·날짜, in은 넓은 안쪽</b>이라고 그려 보면 쉬워요.",
+  sections:[
+    {t:"시간의 at · on · in", tab:"시간", sub:"at(시각) → on(날) → in(달·해). 뒤로 갈수록 길어져요.", cards:[
+      ["at : 시각","I get up [at] seven.","저는 7시에 일어나요.","at noon(정오에), at night(밤에)"],
+      ["on : 요일·날짜","See you [on] Monday.","월요일에 봐요.","on my birthday, on May 5th"],
+      ["in : 달·계절·연도","I was born [in] July.","저는 7월에 태어났어요.","in summer, in 2026"],
+      ["in : 아침·오후·저녁","I run [in] the morning.","저는 아침에 달려요.","밤만 at night!"]],
+     how:"💡 next, last, this, every 앞에는 <b>아무것도 안 써요</b>: See you <b>next week</b>. (in next week ❌)"},
+    {t:"장소의 at · on · in", tab:"장소", sub:"점·면·안쪽 그림을 떠올려요.", cards:[
+      ["at : 콕 찍은 지점","I'm [at] the bus stop.","저는 버스 정류장에 있어요.","at home, at work, at the door"],
+      ["on : 면에 닿아서","It's [on] the table.","그건 탁자 위에 있어요.","벽에 붙어 있어도 on the wall"],
+      ["in : 안쪽","It's [in] the box.","그건 상자 안에 있어요.","나라·도시도 in Korea, in Seoul"],
+      ["on : 층 · 버스·기차","I'm [on] the bus.","저 버스 탔어요.","택시·승용차는 in a taxi, in the car"]]},
+    {t:"같이 외우면 좋은 전치사", tab:"그 밖의 전치사", sub:"한국어로는 똑같아 보여서 헷갈리는 것들이에요.", cards:[
+      ["by : 늦어도 ~까지","Finish it [by] Friday.","금요일까지 끝내 주세요.","마감"],
+      ["until : ~까지 계속","I waited [until] six.","6시까지 (계속) 기다렸어요.","그때까지 쭉"],
+      ["for : ~동안","I slept [for] eight hours.","저는 8시간 동안 잤어요.","뒤에 숫자 + 시간"],
+      ["during : ~동안","I slept [during] the movie.","저는 영화 보는 동안 잤어요.","뒤에 행사·기간 이름"],
+      ["by : ~를 타고","I go to work [by] bus.","저는 버스로 출근해요.","걸어서는 on foot"],
+      ["to : ~로, ~에게","I went [to] the airport.","저는 공항에 갔어요.","도착하는 쪽"]]}],
+  pairs:[
+    {t:"by vs until", a:["Come back [by] six.","6시까지 (늦지 않게) 돌아와요."], b:["Stay here [until] six.","6시까지 (계속) 여기 있어요."], tip:"한 번 하면 끝나는 일의 마감은 by, 쭉 이어지는 일은 until."},
+    {t:"for vs during", a:["[for] two weeks","2주 동안"], b:["[during] the vacation","방학 동안"], tip:"숫자가 오면 for, 이름이 오면 during."},
+    {t:"next 앞에는 안 써요", a:["See you [next week].","다음 주에 봐요."], b:["See you [in next week].","in이 필요 없어요",true], tip:"next, last, this, every가 이미 '~에'를 품고 있어요."},
+    {t:"marry에는 with가 없어요", a:["She [married] Tom.","그녀는 톰과 결혼했어요."], b:["She [married with] Tom.","with가 필요 없어요",true], tip:"'~와'라고 해서 with를 넣고 싶지만 marry는 바로 사람이 와요."},
+    {t:"도착하다", a:["I [arrived in] Busan.","저는 부산에 도착했어요."], b:["I [arrived to] Busan.","arrive에는 to를 안 써요",true], tip:"도시·나라는 arrive in, 역·공항 같은 지점은 arrive at. 쉽게 I got to Busan도 좋아요."}],
+  bank:[
+    time("I get up ＿＿ seven.","저는 7시에 일어나요.","at","시각 → at."),
+    time("See you ＿＿ Monday.","월요일에 봐요.","on","요일 → on."),
+    time("I was born ＿＿ July.","저는 7월에 태어났어요.","in","달 → in."),
+    time("I can't sleep ＿＿ night.","저는 밤에 잠이 안 와요.","at","밤은 at night. 아침·오후·저녁은 in the ~."),
+    time("I drink coffee ＿＿ the morning.","저는 아침에 커피를 마셔요.","in","in the morning."),
+    time("We had a party ＿＿ my birthday.","제 생일에 파티를 했어요.","on","특정한 날 → on."),
+    time("It's very hot ＿＿ summer.","여름에는 아주 더워요.","in","계절 → in."),
+    time("Let's meet ＿＿ noon.","정오에 만나요.","at","정오는 콕 찍은 시각 → at."),
+    place("I live ＿＿ Korea.","저는 한국에 살아요.","in","나라·도시 → in."),
+    place("I'm waiting ＿＿ the bus stop.","저는 버스 정류장에서 기다리고 있어요.","at","콕 찍은 지점 → at."),
+    place("Your phone is ＿＿ the table.","네 휴대폰은 탁자 위에 있어.","on","면에 닿아 있음 → on."),
+    place("There is a picture ＿＿ the wall.","벽에 그림이 걸려 있어요.","on","벽도 면이에요. 붙어 있으면 on."),
+    place("The keys are ＿＿ my bag.","열쇠는 제 가방 안에 있어요.","in","안쪽 → in."),
+    place("My room is ＿＿ the second floor.","제 방은 2층에 있어요.","on","층은 on the ~ floor."),
+    place("I stayed ＿＿ home yesterday.","저는 어제 집에 있었어요.","at","at home은 통째로 외워요."),
+    place("I went ＿＿ the airport by taxi.","저는 택시로 공항에 갔어요.","to","가는 방향 → to."),
+    {k:"짝", sent:"Please finish it ＿＿ Friday.", ko:"늦어도 금요일까지 끝내 주세요.", a:"by", o:["until","to","at"], why:"마감 → by."},
+    {k:"짝", sent:"I waited for him ＿＿ six.", ko:"저는 6시까지 계속 그를 기다렸어요.", a:"until", o:["by","in","on"], why:"그때까지 쭉 → until."},
+    {k:"짝", sent:"I studied ＿＿ two hours.", ko:"저는 두 시간 동안 공부했어요.", a:"for", o:["during","until","while"], why:"숫자 + 시간 → for."},
+    {k:"짝", sent:"He fell asleep ＿＿ the movie.", ko:"그는 영화 보는 동안 잠들었어요.", a:"during", o:["for","while","until"], why:"영화라는 '이름'이 왔으니 during. while 뒤에는 문장이 와요."},
+    {k:"짝", sent:"I go to work ＿＿ bus.", ko:"저는 버스로 출근해요.", a:"by", o:["with","in","at"], why:"교통수단 → by (관사 없이 by bus)."},
+    {k:"짝", sent:"Please listen ＿＿ me.", ko:"제 말 좀 들어 주세요.", a:"to", o:["at","in","until"], why:"listen은 늘 to와 짝이에요."},
+    {k:"함정", q:"'다음 주에 봐요'를 바르게 쓴 것은?", a:"See you next week.", o:["See you in next week.","See you on next week.","See you at next week."], why:"next 앞에는 전치사를 안 써요."},
+    {k:"함정", q:"'그녀는 톰과 결혼했어요'를 바르게 쓴 것은?", a:"She married Tom.", o:["She married with Tom.","She married at Tom.","She married by Tom."], why:"marry 뒤에는 사람이 바로 와요."},
+    {k:"함정", q:"'우리는 그 계획에 대해 의논했어요'를 바르게 쓴 것은?", a:"We discussed the plan.", o:["We discussed about the plan.","We discussed to the plan.","We discussed at the plan."], why:"discuss에 '~에 대해'가 이미 들어 있어요."},
+    {k:"함정", q:"'저는 매일 운동해요'를 바르게 쓴 것은?", a:"I exercise every day.", o:["I exercise on every day.","I exercise in every day.","I exercise at every day."], why:"every 앞에는 전치사를 안 써요."},
+    {k:"함정", q:"'저는 부산에 도착했어요'를 바르게 쓴 것은?", a:"I arrived in Busan.", o:["I arrived to Busan.","I arrived Busan.","I arrived for Busan."], why:"도시에 도착 → arrive in."}],
+  kinds:{시간:"시간 in/on/at", 장소:"장소 in/on/at", 짝:"헷갈리는 전치사", 함정:"전치사가 필요할까?"},
+  want:{시간:4, 장소:4, 짝:4, 함정:3},
+  quizIntro:[["시간 in/on/at","I can't sleep ＿＿ night."],["장소 in/on/at","벽에 걸린 그림은 in? on?"],["헷갈리는 전치사","금요일까지는 by? until?"],["전치사가 필요할까?","She married with Tom ✗"]]
+});
