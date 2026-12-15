@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>중급 · 진짜 쓰는 영어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .today{display:flex;gap:14px;align-items:center;margin-top:10px}
+  .today .mascot{width:92px;height:92px}
+  .bubble{position:relative;flex:1;background:#fff;border:2px solid var(--main);border-radius:18px;padding:12px 16px}
+  .bubble:before{content:"";position:absolute;left:-11px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--main);border-left:0}
+  .bubble .s .h{font-size:24px}
+  .bubble .tipline{font-size:13.5px;color:var(--soft);margin-top:4px}
+  .dayrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--soft)}
+  .vs .lab{font-size:12px;color:var(--soft);margin-bottom:2px}
+  .vs .real{background:#fff;border:2px solid var(--main)}
+  .place{display:inline-block;background:var(--main);color:#fff;border-radius:999px;padding:1px 12px;font-size:13px;margin:16px 0 4px}
+  .list .card{margin-top:8px}
+  .card .note{font-size:13px;color:var(--soft);margin-top:2px}
+  @media (max-width:600px){ .today .mascot{width:64px;height:64px} .bubble .s .h{font-size:20px} }
+</style>
+</head>
+<body style="--main:#c9566c;--main-soft:#fbe6ea;--desk:#f7eff1">
+<div class="wrap">
+
+  <div class="book">
+    <div class="hello"><span class="mascot" data-mascot="hi"></span><div>
+      <h1>중급 · <b>진짜 쓰는</b> 영어</h1>
+      <p class="sub">교과서 말고 원어민이 실제로 하는 말이에요. 영어를 누르면 소리가 나고, 흐린 글을 누르면 뜻이 보여요. 먼저 뜻을 떠올려 보고 눌러서 맞혀 보세요.</p>
+    </div></div>
+    <div class="tabs">
+      <a href="#today"><button>① 오늘의 한마디</button></a>
+      <a href="#real"><button>② 진짜 말투</button></a>
+      <a href="#react"><button>③ 리액션</button></a>
+      <a href="#trip"><button>④ 여행 영어</button></a>
+      <a href="#slang"><button>⑤ 요즘 말</button></a>
+      <a href="#quiz"><button class="main">⑥ 이럴 땐 뭐라고?</button></a>
+      <button id="hintAll">뜻 모두 보기</button>
+    </div>
+  </div>
+
+  <div class="book" id="today">
+    <h2><span class="n">1</span>오늘의 한마디</h2>
+    <p class="sub">매일 하나씩 바뀌어요. 오늘 하루 한 번은 소리 내서 써 보기!</p>
+    <div class="today"><span class="mascot" data-mascot="ok"></span><div class="bubble" id="todayBox"></div></div>
+    <div class="dayrow"><button id="prevDay">← 이전</button><span id="dayNo"></span><button id="nextDay">다음 →</button></div>
+    <h3 class="g">전체 보기</h3>
+    <div class="grid list" id="phraseList"></div>
+  </div>
+
+  <div class="book" id="real">
+    <h2><span class="n">2</span>교과서 말투 → 진짜 말투</h2>
+    <p class="sub">왼쪽도 틀린 건 아니지만 딱딱하거나 어색하게 들려요. 오른쪽처럼 말하면 훨씬 자연스러워요.</p>
+    <div id="realList"></div>
+  </div>
+
+  <div class="book" id="react">
+    <h2><span class="n">3</span>리액션</h2>
+    <p class="sub">대화는 맞장구가 반이에요. 짧은 한마디로 대화가 살아나요.</p>
+    <div class="grid list" id="reactList"></div>
+  </div>
+
+  <div class="book" id="trip">
+    <h2><span class="n">4</span>여행 영어</h2>
+    <p class="sub">장소별로 바로 쓰는 문장만 모았어요.</p>
+    <div id="tripList"></div>
+  </div>
+
+  <div class="book" id="slang">
+    <h2><span class="n">5</span>요즘 말</h2>
+    <p class="sub">친구끼리·SNS에서 쓰는 말이에요. 회사나 처음 보는 어른에게는 쓰지 않아요.</p>
+    <div class="grid list" id="slangList"></div>
+  </div>
+
+  <div class="book" id="quiz"></div>
+
+  <div class="foot"><a href="../">처음으로</a> · <a href="../do/">← 기초 3단계</a><br>숭이랑 영어 · 기록은 이 기기 브라우저에만 저장돼요</div>
+</div>
+
+<script src="../assets/core.js"></script>
+<script>
+// [영어, 뜻, 언제 쓰나]
+const PHRASES = [
+  ["I'm running late.","좀 늦을 것 같아.","약속에 늦을 때 문자로 제일 많이 써요."],
+  ["It slipped my mind.","깜빡했어.","I forgot보다 부드러운 말."],
+  ["I'm down.","좋아, 나도 할래.","'~하자'는 제안에 끼고 싶을 때. 기분이 down이 아니에요!"],
+  ["Count me in.","나도 끼워 줘.","반대는 Count me out. (난 빼 줘)"],
+  ["I can't make it.","못 갈 것 같아.","약속·모임에 못 갈 때."],
+  ["Let me sleep on it.","하룻밤 생각해 볼게.","바로 결정하기 어려울 때."],
+  ["That makes sense.","아, 그렇구나. 이해돼.","설명을 듣고 납득했을 때."],
+  ["No worries.","괜찮아, 신경 쓰지 마.","Thank you, Sorry 둘 다에 대답으로 써요."],
+  ["It's up to you.","네가 정해, 너 편한 대로.","뭘 먹을지 고를 때 등."],
+  ["I'm on my way.","가는 중이야.","출발했을 때 문자로."],
+  ["Can I take a rain check?","다음에 해도 될까?","초대를 거절하면서 다음을 약속할 때."],
+  ["I'm swamped.","일이 산더미야.","바쁘다를 실감 나게."],
+  ["That's a bummer.","아쉽다, 김새네.","속상한 일에 가볍게."],
+  ["Fair enough.","그럴 만하네, 인정.","상대 의견을 받아들일 때."],
+  ["I'm all ears.","말해 봐, 잘 듣고 있어.","귀가 전부 너한테 가 있다는 뜻."],
+  ["Keep me posted.","진행되면 계속 알려 줘.","일·약속 소식을 기다릴 때."],
+  ["It's not a big deal.","별거 아니야.","상대가 미안해할 때도 좋아요."],
+  ["Sorry, I didn't catch that.","미안, 잘 못 알아들었어.","Pardon?보다 자연스러워요."],
+  ["Sounds like a plan.","좋아, 그렇게 하자.","약속을 정할 때."],
+  ["I'm good, thanks.","전 괜찮아요(됐어요).","'더 드릴까요?'를 거절할 때. 기분이 좋다는 뜻이 아니에요."],
+  ["Same here.","나도 그래.","Me too의 다른 말."],
+  ["My bad.","내 실수야, 미안.","가벼운 실수에. 친구끼리."],
+  ["Take your time.","천천히 해.","서두르지 않아도 될 때."],
+  ["Long time no see!","오랜만이야!","오랜만에 만났을 때."],
+  ["What have you been up to?","요즘 뭐 하고 지냈어?","오랜만에 만난 사람에게."],
+  ["I'm craving pizza.","피자가 너무 당겨.","crave = 엄청 먹고 싶다."],
+  ["Let's split the bill.","반반 내자 (나눠 내자).","더치페이라는 말은 영어에서 잘 안 써요."],
+  ["It's on me.","내가 쏠게.","I'll get this one.도 같은 뜻."],
+  ["I'll pass.","난 빠질게, 됐어.","제안을 가볍게 거절할 때."],
+  ["You made my day!","덕분에 오늘 기분 최고야!","작은 친절에 고마울 때."],
+];
+const REAL = [
+  {t:"안부 대답", a:["I'm fine, thank you. And you?","잘 지내요, 고마워요. 당신은요?"], b:["Pretty good, you?","잘 지내, 너는?"], tip:"Not bad. / Good, thanks! 도 많이 써요. 'I'm fine'은 오히려 '별로'처럼 들릴 때가 있어요."},
+  {t:"주문하기", a:["I want a coffee.","커피를 원해요."], b:["Can I get a coffee, please?","커피 한 잔 주세요."], tip:"I want ~는 아이처럼 들려요. 가게에서는 Can I get ~? / I'll have ~."},
+  {t:"화장실", a:["Where is the toilet?","변기는 어디예요?"], b:["Where's the restroom?","화장실 어디예요?"], tip:"미국에서 toilet은 '변기'라는 느낌. restroom이나 bathroom이라고 해요."},
+  {t:"다시 말해 주세요", a:["Pardon me? Please speak again.","다시 말씀해 주세요."], b:["Sorry, could you say that again?","미안해요, 다시 한번 말해 줄래요?"], tip:"짧게 Sorry? 하고 끝을 올려도 돼요."},
+  {t:"모르겠어요", a:["I don't know.","몰라요."], b:["I'm not sure.","잘 모르겠어요."], tip:"I don't know는 퉁명스럽게 들릴 수 있어요. 친구끼리는 No idea.도 써요."},
+  {t:"영어 못해요", a:["I can't speak English.","저는 영어를 못해요."], b:["My English isn't great. Could you speak slowly?","영어가 서툴러요. 천천히 말해 줄래요?"], tip:"'못한다'고 끝내기보다 천천히 말해 달라고 부탁하면 대화가 이어져요."},
+  {t:"헤어질 때", a:["Goodbye.","안녕히 계세요."], b:["See you! Take care!","또 봐! 잘 지내!"], tip:"Goodbye는 오래 못 볼 때 느낌. 평소엔 See you / Bye / Take care."},
+  {t:"고마움", a:["Thank you very much.","대단히 감사합니다."], b:["Thanks a lot! I appreciate it.","정말 고마워!"], tip:"I appreciate it.은 '마음 써 줘서 고맙다'는 느낌이라 정중하면서 따뜻해요."},
+];
+const REACT = [
+  ["No way!","말도 안 돼! / 대박!","놀랍거나 믿기지 않을 때 (좋은 일, 나쁜 일 모두)."],
+  ["Seriously?","진짜?","정말이냐고 되물을 때."],
+  ["That's awesome!","대박, 멋지다!","좋은 소식에."],
+  ["Good for you!","잘됐다!","상대에게 좋은 일이 생겼을 때."],
+  ["Congrats!","축하해!","Congratulations를 줄인 말."],
+  ["I know, right?","그니까! 내 말이!","상대 말에 격하게 동의할 때."],
+  ["Tell me about it.","내 말이 그 말이야.","같은 고생을 공감할 때. '말해 달라'는 뜻이 아니에요."],
+  ["You're kidding!","농담이지?","믿기 어려운 소식에."],
+  ["Oh no, I'm sorry to hear that.","아이고, 안됐다.","안 좋은 소식에 위로할 때."],
+  ["That sucks.","진짜 별로다, 짜증 나겠다.","친구끼리 안 좋은 일에. 어른 앞에선 ✗"],
+  ["Totally.","완전.","강한 동의."],
+  ["Gotcha.","알겠어.","Got you를 줄인 말."],
+];
+const TRIP = [
+  ["공항", [["Window seat, please.","창가 자리로 주세요."],["I'm here on vacation.","휴가로 왔어요. (입국 심사)"],["I'm staying for five days.","5일 머물러요."],["Where can I get a taxi?","택시는 어디서 타요?"]]],
+  ["호텔", [["I have a reservation under Kim.","김(Kim) 이름으로 예약했어요."],["Can I check in early?","일찍 체크인할 수 있어요?"],["Could I get some extra towels?","수건 좀 더 주실래요?"],["The Wi-Fi isn't working.","와이파이가 안 돼요."]]],
+  ["식당·카페", [["A table for two, please.","두 명이요."],["What do you recommend?","뭐가 맛있어요? (추천해 주세요)"],["Can I get this without onions?","양파 빼고 주실래요?"],["To go, please.","포장해 주세요. (For here or to go? 에 대답)"],["Could we get the check, please?","계산서 주세요."]]],
+  ["쇼핑", [["I'm just looking, thanks.","그냥 구경하는 중이에요."],["Do you have this in a smaller size?","이거 더 작은 사이즈 있어요?"],["Can I try this on?","이거 입어 봐도 돼요?"],["Can I pay by card?","카드로 계산돼요?"]]],
+  ["길·관광", [["Excuse me, how do I get to the station?","실례지만, 역에 어떻게 가요?"],["Is it within walking distance?","걸어갈 수 있는 거리예요?"],["Could you take a picture of us?","저희 사진 좀 찍어 주실래요?"]]],
+];
+const SLANG = [
+  ["I'm dead.","ㅋㅋㅋ 웃겨 죽겠어.","진짜 죽은 게 아니에요. 문자로는 💀도 같은 뜻."],
+  ["No cap.","진짜로, 뻥 아니고.","cap = 거짓말."],
+  ["That's sus.","수상한데?","suspicious(수상한)를 줄인 말."],
+  ["I low-key want pizza.","은근히 피자 먹고 싶다.","low-key = 은근히, 살짝."],
+  ["This café has a good vibe.","이 카페 분위기 좋다.","vibe = 분위기, 느낌."],
+  ["It hits different.","뭔가 다르게 좋아.","같은 거라도 특별하게 느껴질 때."],
+  ["Spill the tea!","썰 풀어 봐!","tea = 소문, 뒷이야기."],
+  ["He ghosted me.","걔가 연락 끊고 잠수 탔어.","ghost = 유령처럼 사라지다."],
+  ["I have FOMO.","나만 빠질까 봐 불안해.","Fear Of Missing Out의 줄임."],
+  ["That's so cringe.","완전 오글거려.","보기 민망할 때."],
+];
+const BANK = [
+  {k:"상황", q:"약속에 늦을 것 같아요. 친구에게 문자로?", a:"I'm running late.", o:["I'm late running.","I'm running fast.","I'm late going."], why:"run late = 늦어지다. 출발이 늦었을 때 제일 많이 쓰는 말."},
+  {k:"상황", q:"친구가 '오늘 저녁 치킨 먹을래?' — '좋아, 나도 할래!'", a:"I'm down.", o:["I'm up.","I'm under.","I'm low."], why:"I'm down (for it) = 좋아, 할래. I'm up은 '깨어 있다'."},
+  {k:"상황", q:"친구 생일을 깜빡했어요. '깜빡했어, 미안!'", a:"Sorry, it slipped my mind.", o:["Sorry, it slipped my head.","Sorry, my mind is slipped.","Sorry, I forgot my mind."], why:"slip one's mind = 마음(기억)에서 미끄러져 나가다 = 깜빡하다."},
+  {k:"상황", q:"바로 결정을 못 하겠어요. '하룻밤 생각해 볼게.'", a:"Let me sleep on it.", o:["Let me sleep it.","Let me sleep with it.","Let me think on bed."], why:"sleep on it = 자면서 생각해 보다."},
+  {k:"상황", q:"모임에 못 갈 것 같아요.", a:"I can't make it.", o:["I can't make.","I don't make it.","I can't go it."], why:"make it = (제시간에) 가다, 해내다."},
+  {k:"상황", q:"밥값을 내가 낼 때 '내가 쏠게!'", a:"It's on me.", o:["It's in me.","I'll shoot.","Me pay all."], why:"It's on me = 내 앞으로 달아 둬 = 내가 낼게."},
+  {k:"상황", q:"친구가 계속 기다리게 해서 미안하대요. '천천히 해.'", a:"Take your time.", o:["Take my time.","Have slow time.","Do slowly time."], why:"Take your time = 네 시간을 충분히 써."},
+  {k:"상황", q:"'뭐 먹을래?' — '네가 정해, 아무거나 좋아.'", a:"It's up to you.", o:["It's down to you.","It's on you.","It's you up."], why:"up to you = 너한테 달렸어. It's on you는 '네 탓이야/네가 내'."},
+
+  {k:"말투", q:"친구가 'Hey, how's it going?' 가장 자연스러운 대답은?", a:"Pretty good, you?", o:["I'm fine, thank you. And you?","I am going.","It is going to school."], why:"친구끼리는 Pretty good / Not bad. 교과서 대답은 딱딱하게 들려요."},
+  {k:"말투", q:"카페에서 라떼를 주문할 때 가장 자연스러운 말은?", a:"Can I get a latte, please?", o:["I want latte.","Give me a latte.","Latte, give me."], why:"가게에서는 Can I get ~? / I'll have ~."},
+  {k:"말투", q:"화장실을 찾을 때 가장 자연스러운 말은?", a:"Where's the restroom?", o:["Where is toilet room?","I want to go toilet.","Toilet where?"], why:"미국에서는 restroom / bathroom."},
+  {k:"말투", q:"상대 말을 못 알아들었을 때 가장 자연스러운 말은?", a:"Sorry, could you say that again?", o:["Again, please speak.","Say again to me.","What? Repeat."], why:"Sorry, could you say that again? 정중하고 자연스러워요."},
+  {k:"말투", q:"도움을 받고 정중하게 고마움을 표현하면?", a:"I really appreciate it.", o:["I really appreciate you it.","Thank you very appreciate.","I appreciate to it."], why:"appreciate it = 해 준 일에 감사해요."},
+  {k:"말투", q:"직원이 '더 필요한 거 있으세요?' — '아뇨, 괜찮아요.'", a:"I'm good, thanks.", o:["I'm fine, no thanks you.","I'm okay good.","No, I'm not need."], why:"I'm good = (필요 없어요) 괜찮아요."},
+
+  {k:"여행", q:"입국 심사: 'What's the purpose of your visit?' — 휴가로 왔어요.", a:"I'm here on vacation.", o:["I'm here in vacation.","I'm vacation.","I came to vacationing."], why:"on vacation = 휴가 중. 출장은 on business."},
+  {k:"여행", q:"식당 입구에서 '두 명이요.'", a:"A table for two, please.", o:["Table two, please.","We are two people table.","Two table, please."], why:"Table two는 '2번 테이블'이 돼요."},
+  {k:"여행", q:"다 먹고 '계산서 주세요.'", a:"Could we get the check, please?", o:["Could we get the counting?","Calculate, please.","Give me the receipt money."], why:"미국은 check, 영국은 bill. 계산(calculate)이 아니에요."},
+  {k:"여행", q:"점원이 'For here or to go?' 포장해 갈 거예요.", a:"To go, please.", o:["For go, please.","Packing, please.","Take it, please."], why:"질문에 쓰인 말 그대로 To go로 대답."},
+  {k:"여행", q:"옷 가게 직원이 'Can I help you?' — 그냥 구경 중이에요.", a:"I'm just looking, thanks.", o:["I'm just seeing, thanks.","I'm only watching.","Just eye shopping."], why:"구경하다 = look around. 아이쇼핑은 콩글리시 (window shopping)."},
+  {k:"여행", q:"'이거 입어 봐도 돼요?'", a:"Can I try this on?", o:["Can I wear this test?","Can I try this up?","Can I put on try?"], why:"try on = 입어/신어 보다."},
+  {k:"여행", q:"'걸어갈 수 있는 거리예요?'", a:"Is it within walking distance?", o:["Is it walking distance in?","Can I walk it there?","Is it near walk?"], why:"within walking distance = 걸어갈 수 있는 거리 안에."},
+  {k:"여행", q:"'일찍 체크인할 수 있어요?'", a:"Can I check in early?", o:["Can I early check in?","Can I check early in?","Do I check in fast?"], why:"early는 보통 문장 끝에 와요."},
+
+  {k:"리액션", q:"친구가 복권에 당첨됐대요!", a:"No way! That's awesome!", o:["That sucks.","Oh no...","My bad."], why:"No way! = 말도 안 돼! 좋은 소식에 신나게."},
+  {k:"리액션", q:"친구가 면접에 떨어졌대요.", a:"Oh no, I'm sorry to hear that.", o:["Good for you!","No cap!","Congrats!"], why:"I'm sorry to hear that = 안됐다, 마음이 아프다."},
+  {k:"리액션", q:"친구: '월요일 아침 출근 진짜 싫어.' — '내 말이!'", a:"Tell me about it.", o:["Tell me more about.","You tell me it.","Say about it."], why:"Tell me about it = (나도 알아) 내 말이 그 말이야."},
+  {k:"리액션", q:"친구가 승진했대요.", a:"Congrats! Good for you!", o:["That's a bummer.","I'm swamped.","I'll pass."], why:"Good for you! = 잘됐다!"},
+
+  {k:"뜻", q:"무슨 뜻일까요?", show:"I'm swamped.", a:"일이 산더미야", o:["물에 빠졌어","너무 졸려","길을 잃었어"], kor:true, done:"I'm swamped.", why:"swamp = 늪. 일에 푹 빠진 느낌."},
+  {k:"뜻", q:"무슨 뜻일까요?", show:"Count me in.", a:"나도 끼워 줘", o:["숫자를 세 줘","나는 빼 줘","계산해 줘"], kor:true, done:"Count me in.", why:"나도 인원수에 세어 줘 = 나도 할래."},
+  {k:"뜻", q:"무슨 뜻일까요?", show:"Let's split the bill.", a:"반반 내자", o:["계산서를 찢자","따로 앉자","영수증 버리자"], kor:true, done:"Let's split the bill.", why:"split = 나누다, bill = 계산서."},
+  {k:"뜻", q:"무슨 뜻일까요?", show:"I'm dead.", a:"웃겨 죽겠어", o:["나 너무 아파","너무 피곤해","나 죽었어 (게임)"], kor:true, done:"I'm dead.", why:"요즘 말로 'ㅋㅋㅋ 빵 터졌어'."},
+  {k:"뜻", q:"무슨 뜻일까요?", show:"He ghosted me.", a:"걔가 잠수 탔어", o:["걔가 유령을 봤대","걔가 나를 놀래켰어","걔가 나를 기다렸어"], kor:true, done:"He ghosted me.", why:"ghost = 유령처럼 연락 없이 사라지다."},
+  {k:"뜻", q:"무슨 뜻일까요?", show:"I'm all ears.", a:"말해 봐, 듣고 있어", o:["귀가 아파","잘 안 들려","그만 말해"], kor:true, done:"I'm all ears.", why:"온몸이 귀 = 집중해서 듣고 있어."},
+];
+
+// ① 오늘의 한마디 (2026-12-15부터 하루에 하나씩)
+const now=new Date();
+const DAY=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,15))/864e5);
+let pick=((DAY%PHRASES.length)+PHRASES.length)%PHRASES.length;
+function drawToday(){
+  const [en,ko,tip]=PHRASES[pick];
+  $("#todayBox").innerHTML=`${sent(en,ko)}<div class="tipline">💡 ${tip}</div>`;
+  $("#dayNo").textContent=`${pick+1} / ${PHRASES.length}`;
+}
+$("#prevDay").onclick=()=>{ pick=(pick+PHRASES.length-1)%PHRASES.length; drawToday(); };
+$("#nextDay").onclick=()=>{ pick=(pick+1)%PHRASES.length; drawToday(); };
+drawToday();
+const card = ([en,ko,note]) => `<div class="card">${sent(en,ko)}<div class="note">${note}</div></div>`;
+$("#phraseList").innerHTML = PHRASES.map(card).join("");
+$("#reactList").innerHTML = REACT.map(card).join("");
+$("#slangList").innerHTML = SLANG.map(card).join("");
+$("#realList").innerHTML = REAL.map(p=>`<div class="pair"><h3>${p.t}</h3><div class="vs">
+  <div><div class="lab">📘 교과서</div>${sent(p.a[0],p.a[1])}</div>
+  <div class="real"><div class="lab">🐵 진짜 말투</div>${sent(p.b[0],p.b[1])}</div></div><div class="tip">💡 ${p.tip}</div></div>`).join("");
+$("#tripList").innerHTML = TRIP.map(([pl,rows])=>`<span class="place">${pl}</span><div class="grid">${rows.map(([en,ko])=>`<div class="card">${sent(en,ko)}</div>`).join("")}</div>`).join("");
+hintButton($("#hintAll"), "뜻");
+runQuiz({el:$("#quiz"), bank:BANK, key:"en-talk-best", no:6, title:"이럴 땐 뭐라고?", back:"#real", backLabel:"진짜 말투 먼저 보기",
+  kinds:{상황:"이럴 땐 뭐라고?", 말투:"더 자연스러운 말", 여행:"여행 영어", 리액션:"리액션", 뜻:"무슨 뜻?"},
+  want:{상황:3, 말투:3, 여행:4, 리액션:2, 뜻:3},
+  intro:`<li><b>이럴 땐 뭐라고?</b> — 약속에 늦을 때 문자로?</li><li><b>더 자연스러운 말</b> — I want latte? Can I get a latte?</li>
+    <li><b>여행 영어</b> — 'For here or to go?'에 대답하기</li><li><b>리액션</b> — 친구가 승진했대요!</li><li><b>무슨 뜻?</b> — I'm swamped. / He ghosted me.</li>`});
+</script>
+</body>
+</html>

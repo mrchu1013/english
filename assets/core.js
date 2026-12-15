@@ -70,10 +70,10 @@ function runQuiz(cfg){
   function start(list){ Q={list:list.map(b=>({b, opts:shuffle([b.a,...b.o])})), i:0, picked:null, right:0, wrong:[]}; show(); app.scrollIntoView({behavior:"smooth"}); }
   function home(){
     const best=store(cfg.key);
-    app.innerHTML=`<h2><span class="n">${cfg.no||"★"}</span>헷갈리는 문제 풀기</h2>
+    app.innerHTML=`<h2><span class="n">${cfg.no||"★"}</span>${cfg.title||"헷갈리는 문제 풀기"}</h2>
       <p class="sub">한 번에 ${N}문제. 풀 때마다 바로 정답과 이유를 알려줘요. 숫자키 1~4로도 고를 수 있어요.</p>
       <ul class="kinds">${cfg.intro}</ul>
-      <div class="row"><button class="main" id="qgo">문제 풀기 시작</button><a href="#pairs"><button>헷갈리는 짝 먼저 보기</button></a></div>
+      <div class="row"><button class="main" id="qgo">문제 풀기 시작</button><a href="${cfg.back||"#pairs"}"><button>${cfg.backLabel||"헷갈리는 짝 먼저 보기"}</button></a></div>
       <p class="best">${best!=null?`최고 점수 ${best} / ${N}`:"아직 기록이 없어요"}</p>`;
     $("#qgo").onclick=()=>start(pickSet());
   }
