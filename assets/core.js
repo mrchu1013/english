@@ -5,14 +5,63 @@ const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.f
 function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
 const attr = s => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 
+// ───────── 소리 ─────────
+// 기기에 있는 영어 음성 중 사람 같은 음성을 먼저 고르고, 사용자가 직접 고른 음성·빠르기는 기억해요
+const BAD_VOICE=/David|Zira|Mark|Hazel|George|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
+function voiceScore(v){
+  let s=0;
+  if(/en[-_]US/i.test(v.lang)) s+=10; else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang)) s+=6; else s+=2;
+  if(/Natural|Neural/i.test(v.name)) s+=60;               // 엣지의 Aria·Jenny 등 (사람 목소리에 가장 가까움)
+  if(/Premium|Enhanced|향상|고품질/i.test(v.name)) s+=55;   // 아이폰·맥에서 내려받은 고음질 음성
+  if(/Google/i.test(v.name)) s+=40;                       // 크롬·안드로이드 구글 음성
+  if(/Online/i.test(v.name)) s+=20;
+  if(/Samantha|Ava|Allison|Susan|Aria|Jenny|Guy|Michelle|Emma|Brian|Andrew|Zoe|Evan|Nicky|Karen|Daniel|Serena/i.test(v.name)) s+=15;
+  if(BAD_VOICE.test(v.name)) s-=80;                       // 옛날 로봇 음성·장난 음성
+  return s;
+}
+function enVoices(){ try{ return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a)); }catch(e){ return []; } }
+function pickVoice(){ const vs=enVoices(), want=store("en-voice"); return vs.find(v=>v.name===want) || vs[0] || null; }
 function speak(t, rate){
   try{
-    const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=rate||.85;
-    const vs=speechSynthesis.getVoices();
-    const v=vs.find(v=>/en[-_]US/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)); if(v) u.voice=v;
+    const u=new SpeechSynthesisUtterance(t); u.lang="en-US";
+    u.rate=Math.min(1.6,(rate||.9)*(store("en-speed")||1));
+    const v=pickVoice(); if(v){ u.voice=v; u.lang=v.lang; }
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){}
 }
+// 오른쪽 아래 '목소리' 버튼: 음성 고르기 + 빠르기 + 미리 듣기
+function voicePicker(){
+  if(!("speechSynthesis" in window)) return;
+  const st=document.createElement("style");
+  st.textContent=`.vp-btn{position:fixed;right:14px;bottom:14px;z-index:50;box-shadow:0 4px 14px rgba(60,40,20,.18);background:#fff}
+  .vp{position:fixed;right:14px;bottom:62px;z-index:50;width:min(330px,calc(100vw - 28px));background:#fff;border:1px solid var(--rule);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(60,40,20,.2);font-size:14px}
+  .vp[hidden]{display:none}.vp b{display:block;margin-bottom:6px}.vp select{width:100%;font:inherit;padding:6px;border-radius:10px;border:1px solid var(--rule)}
+  .vp .row{margin-top:8px}.vp input[type=range]{flex:1}.vp small{color:var(--soft);display:block;margin-top:8px;line-height:1.5}`;
+  document.head.appendChild(st);
+  const btn=document.createElement("button"); btn.className="vp-btn"; btn.textContent="🗣 목소리";
+  const box=document.createElement("div"); box.className="vp"; box.hidden=true;
+  box.innerHTML=`<b>읽어 주는 목소리</b><select id="vpSel" aria-label="목소리"></select>
+    <div class="row"><span>빠르기</span><input id="vpSpd" type="range" min="0.6" max="1.3" step="0.05" aria-label="빠르기"><span id="vpSpdT"></span></div>
+    <div class="row"><button class="main" id="vpTry">▶ 미리 듣기</button><button id="vpClose">닫기</button></div>
+    <small>⭐ = 사람 목소리에 가까운 음성. 목록은 기기마다 달라요. PC는 엣지의 'Natural' 음성이 제일 자연스럽고, 아이폰은 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성에서 '향상됨' 음성을 받으면 여기에 나와요.</small>`;
+  document.body.append(btn,box);
+  const sel=box.querySelector("#vpSel"), spd=box.querySelector("#vpSpd"), spdT=box.querySelector("#vpSpdT");
+  function fill(){
+    const vs=enVoices(); if(!vs.length){ sel.innerHTML=`<option>이 브라우저에는 영어 음성이 없어요</option>`; return; }
+    const cur=pickVoice();
+    sel.innerHTML=vs.map(v=>`<option value="${attr(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${voiceScore(v)>=40?"⭐ ":""}${attr(v.name.replace(/^Microsoft |Online \(Natural\) - .*$/g,"").trim())} (${v.lang})</option>`).join("");
+  }
+  const showSpd=()=>spdT.textContent=`${Math.round(spd.value*100)}%`;
+  spd.value=store("en-speed")||1; showSpd();
+  sel.onchange=()=>{ store("en-voice",sel.value); speak("Hi! I'm your English buddy."); };
+  spd.oninput=()=>{ store("en-speed",+spd.value); showSpd(); };
+  spd.onchange=()=>speak("How does this sound?");
+  box.querySelector("#vpTry").onclick=()=>speak("Hi! Nice to meet you. How's it going?");
+  box.querySelector("#vpClose").onclick=()=>box.hidden=true;
+  btn.onclick=()=>{ fill(); box.hidden=!box.hidden; };
+  fill(); try{ speechSynthesis.addEventListener("voiceschanged",fill); }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",voicePicker);
 const plain = s => s.replace(/[\[\]]/g,"").replace(/＿＿/g,"…");
 const hl = s => s.replace(/\[([^\]]+)\]/g,'<span class="p">$1</span>').replace(/＿＿/g,'<span class="blank"></span>');
 // 문장 하나: 영어(누르면 소리) + 흐린 글(뜻이나 발음, 누르면 보임)
