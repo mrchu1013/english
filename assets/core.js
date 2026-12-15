@@ -30,6 +30,8 @@ function speak(t, rate){
   }catch(e){}
 }
 // 오른쪽 아래 '목소리' 버튼: 음성 고르기 + 빠르기 + 미리 듣기
+// 첫 설명 아래에 버튼 안내
+document.addEventListener("DOMContentLoaded",()=>{ const h=$(".hello .sub"); if(h) h.insertAdjacentHTML("afterend",'<p class="sub legend">🔊 바로 듣기 · 🎬 원어민 = 실제 원어민이 그 표현을 말하는 영상 (YouGlish, 새 창)</p>'); });
 function voicePicker(){
   if(!("speechSynthesis" in window)) return;
   const st=document.createElement("style");
@@ -65,11 +67,183 @@ document.addEventListener("DOMContentLoaded",voicePicker);
 const plain = s => s.replace(/[\[\]]/g,"").replace(/＿＿/g,"…");
 const hl = s => s.replace(/\[([^\]]+)\]/g,'<span class="p">$1</span>').replace(/＿＿/g,'<span class="blank"></span>');
 // 문장 하나: 영어(누르면 소리) + 흐린 글(뜻이나 발음, 누르면 보임)
-const sent = (s, hint) => `<span class="s" data-say="${attr(plain(s))}"><span class="h">${hl(s)}</span>${hint?`<span class="r">${hint}</span>`:""}</span>`;
+const sent = (s, hint, wrong) => `<span class="s" data-say="${attr(plain(s))}"><span class="h">${hl(s)}</span>${wrong||s.includes("＿＿")?"":soundButtons(s)}${hint?`<span class="r">${hint}</span>`:""}</span>`;
+// 문장 옆 버튼: 🔊 기기 음성으로 바로 듣기 / 🎬 실제 원어민이 그 표현을 말하는 영상(YouGlish, 새 창)
+function soundButtons(s){
+  const q=nativePhrase(s);
+  return `<span class="sb"><button class="spk" aria-label="소리 듣기">🔊</button>${q?`<a class="nat" href="https://youglish.com/pronounce/${encodeURIComponent(q)}/english" target="_blank" rel="noopener" title="원어민 영상: ${attr(q)}">🎬 원어민</a>`:""}</span>`;
+}
+// 원어민 영상에서 찾을 말: 긴 문장은 그대로 나오는 영상이 드물어서 핵심 여섯 단어까지만
+// 통째로는 영상이 거의 없는 문장 → 영상이 많은 핵심 표현
+const NATIVE = {"she is my sister":"is my sister",
+  "it is cold today":"it is cold",
+  "they are my friends":"are my friends",
+  "they aren't students":"they aren't",
+  "is he a doctor":"is he a",
+  "my friend is kind":"my friend is",
+  "my friends are kind":"my friends are",
+  "these are my bags":"these are my",
+  "my parents are at home":"my parents are",
+  "tom is from canada":"is from Canada",
+  "he is not a teacher":"he is not a",
+  "he isn't busy":"he isn't",
+  "she likes coffee":"she likes",
+  "we live in seoul":"we live in",
+  "my mom lives in busan":"my mom lives",
+  "he doesn't eat meat":"he doesn't eat",
+  "does she like cats":"does she like",
+  "she doesn't like fish":"she doesn't like",
+  "does he play soccer":"does he play",
+  "he watches tv":"he watches",
+  "she studies english":"she studies",
+  "my brother works here":"my brother works",
+  "my brothers work here":"my brothers",
+  "she drinks coffee every morning":"she drinks",
+  "i live in seoul":"I live in",
+  "he watches tv after dinner":"he watches",
+  "my sister studies english":"she studies",
+  "they play soccer on sundays":"they play soccer",
+  "tom has a dog":"has a dog",
+  "she goes to work by bus":"she goes to work",
+  "we don't like spicy food":"we don't like",
+  "does she work here":"does she work",
+  "does he like coffee":"does he like",
+  "she doesn't eat meat":"she doesn't eat",
+  "they don't live here":"they don't live",
+  "she knows korean":"she knows",
+  "i ate an apple":"an apple",
+  "the cat was black":"the cat was",
+  "he goes to a university":"a university",
+  "she eats an apple every day":"an apple every day",
+  "goes to a university in seoul":"a university in",
+  "can you close the door":"close the door",
+  "i play soccer on sundays":"I play soccer",
+  "i had breakfast at seven":"I had breakfast",
+  "i go to bed at eleven":"I go to bed",
+  "there are three boxes":"three boxes",
+  "the two babies are sleeping":"two babies",
+  "many people live here":"many people live",
+  "i need some information":"some information",
+  "how much water do you drink":"how much water",
+  "how many books do you have":"how many books",
+  "i am eating dinner":"eating dinner",
+  "i am eating dinner now":"eating dinner",
+  "i'm meeting tom tomorrow":"I'm meeting",
+  "i drink coffee every day":"I drink coffee",
+  "i am drinking coffee now":"drinking coffee",
+  "she works at a bank":"she works at",
+  "she is working now":"she is working",
+  "she is talking on the phone":"talking on the phone",
+  "they are playing soccer now":"playing soccer",
+  "he drinks coffee every morning":"he drinks",
+  "we go to school every day":"go to school every day",
+  "i am not sleeping":"not sleeping",
+  "my parents are watching tv now":"watching TV",
+  "i was tired yesterday":"I was tired",
+  "she watched a movie":"watched a movie",
+  "she watched a movie yesterday":"watched a movie",
+  "i went to busan":"I went to",
+  "i went to busan last week":"I went to",
+  "did you eat lunch":"did you eat",
+  "i wasn't busy":"I wasn't",
+  "he lived in seoul":"he lived in",
+  "i came here three days ago":"three days ago",
+  "they were at home last night":"at home last night",
+  "we ate pizza last night":"we ate",
+  "did you sleep well last night":"did you sleep well",
+  "were you busy yesterday":"were you busy",
+  "where did you go yesterday":"where did you go",
+  "she was not at work yesterday":"she was not",
+  "i was busy yesterday":"I was busy",
+  "the movie was fun":"the movie was",
+  "i'm going to visit japan":"I'm going to visit",
+  "you must not park here":"you must not",
+  "i'm going to move next month":"I'm going to move",
+  "you must not go":"you must not",
+  "i will be able to come":"I will be able to",
+  "she can speak english well":"she can speak English",
+  "it will rain tomorrow":"it will rain",
+  "i'm going to visit my grandma":"I'm going to visit",
+  "you should see a doctor":"see a doctor",
+  "he has to work on saturdays":"he has to work",
+  "he will come tomorrow":"he will come",
+  "i get up at seven":"I get up at",
+  "i was born in july":"I was born in",
+  "i run in the morning":"in the morning",
+  "i'm at the bus stop":"at the bus stop",
+  "i'm waiting at the bus stop":"at the bus stop",
+  "it's in the box":"in the box",
+  "finish it by friday":"by Friday",
+  "please finish it by friday":"by Friday",
+  "i waited until six":"I waited until",
+  "i waited for him until six":"I waited for him",
+  "i slept for eight hours":"for eight hours",
+  "i slept during the movie":"during the movie",
+  "he fell asleep during the movie":"he fell asleep",
+  "i go to work by bus":"by bus",
+  "come back by six":"come back by",
+  "stay here until six":"stay here until",
+  "she married tom":"she married",
+  "i arrived in busan":"I arrived in",
+  "i can't sleep at night":"can't sleep at night",
+  "i drink coffee in the morning":"coffee in the morning",
+  "had a party on my birthday":"on my birthday",
+  "it's very hot in summer":"in summer",
+  "let's meet at noon":"at noon",
+  "i live in korea":"live in Korea",
+  "your phone is on the table":"on the table",
+  "is a picture on the wall":"on the wall",
+  "the keys are in my bag":"in my bag",
+  "room is on the second floor":"on the second floor",
+  "i stayed at home yesterday":"stayed at home",
+  "went to the airport by taxi":"went to the airport",
+  "i studied for two hours":"for two hours",
+  "we discussed the plan":"we discussed",
+  "i exercise every day":"I exercise",
+  "i'm craving pizza":"I'm craving",
+  "i low-key want pizza":"low key",
+  "this café has a good vibe":"good vibe",
+  "pretty good you":"pretty good",
+  "i'm staying for five days":"I'm staying for",
+  "where can i get a taxi":"where can I get",
+  "i have a reservation under kim":"I have a reservation",
+  "can i check in early":"check in early",
+  "could i get some extra towels":"could I get some",
+  "the wi-fi isn't working":"isn't working",
+  "a table for two":"table for two",
+  "can i get this without onions":"can I get this",
+  "could we get the check":"get the check",
+  "can i pay by card":"pay by card",
+  "is it within walking distance":"within walking distance",
+  "my english isn't great":"my English",
+  "can i get a latte":"get a latte",
+  "do you have":"do you have this in",
+  "i have fomo":"FOMO",
+  "that's so cringe":"so cringe",
+  "he ghosted me":"ghosted me",
+  "can i take a rain check":"take a rain check",
+  "let's split the bill":"split the bill",
+  "could i get":"could I get some"};
+function nativePhrase(s){ const q=corePhrase(s); return NATIVE[q.toLowerCase()] || q; }
+function corePhrase(s){
+  if(/→/.test(s)) return "";
+  const parts=s.split(/\s+[\/—·]\s+|(?<=[.!?])\s+/).filter(Boolean);
+  const p=parts.find(x=>x.includes("[")) || parts[0];
+  const clean=x=>x.replace(/[\[\].!?"]/g,"").replace(/,?\s*(please|thanks)$/i,"").replace(/^(excuse me|sorry|oh no),\s*/i,"").replace(/,/g,"").trim();
+  const tidy=w=>w.join(" ").replace(/(\s(a|an|the|my|this|in|of))+$/i,"");   // 끝에 어정쩡하게 남은 말 떼기
+  const words=clean(p).split(/\s+/);
+  if(words.length<=6) return words.join(" ");
+  const chunk=(p.match(/(?:^|\s)\[([^\]]+)\]/)||[])[1];
+  if(!chunk) return tidy(words.slice(0,6));
+  const len=clean(chunk).split(/\s+/).length, at=clean(p.slice(0,p.indexOf("[")+1)).split(/\s+/).filter(Boolean).length;
+  const from=Math.max(0,Math.min(at-1,words.length-6));
+  return tidy(words.slice(from,from+Math.max(6,len)));
+}
 const fill = (s,a) => s.replace("＿＿", `[${a}]`);
 
 document.addEventListener("click",e=>{
   if(e.target.closest("button[data-k]")) return;                                  // 문제 보기 버튼은 엔진이 처리
+  if(e.target.closest("a.nat")){ try{ speechSynthesis.cancel(); }catch(x){} return; }  // 원어민 영상은 링크로 열기
   const r=e.target.closest(".s .r"); if(r){ r.classList.toggle("on"); return; }    // 흐린 글: 보이기/가리기
   const s=e.target.closest("[data-say]"); if(s) speak(s.dataset.say);              // 영어: 소리
 });
@@ -182,7 +356,7 @@ function runQuiz(cfg){
 
 // 헷갈리는 짝 그리기: a·b = [문장, 해석, 틀린 문장이면 true]
 function renderPairs(el, pairs){
-  const side = ([j,k,x]) => `<div class="${x?"x":""}">${sent(j)}<div class="ko">${x?"❌ ":""}${k}</div></div>`;
+  const side = ([j,k,x]) => `<div class="${x?"x":""}">${sent(j,"",x)}<div class="ko">${x?"❌ ":""}${k}</div></div>`;
   el.innerHTML = pairs.map(p=>`<div class="pair"><h3>${p.t}</h3>
     <div class="vs">${side(p.a)}${side(p.b)}</div><div class="tip">💡 ${p.tip}</div></div>`).join("");
 }
